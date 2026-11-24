@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "institutions",
+  "info": {
+    "singularName": "institution",
+    "pluralName": "institutions",
+    "displayName": "Institution"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "uuid": {
+      "type": "string",
+      "required": true
+    },
+    "institution_name": {
+      "type": "string",
+      "required": true
+    },
+    "coordinate_location": {
+      "type": "json",
+      "required": false
+    },
+    "wikidata_url": {
+      "type": "string",
+      "required": false
+    },
+    "affiliated_people": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::affiliation.affiliation"
+    }
+  }
+}

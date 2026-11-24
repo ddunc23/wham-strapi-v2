@@ -1,0 +1,33 @@
+{
+  "kind": "collectionType",
+  "collectionName": "affiliations",
+  "info": {
+    "singularName": "affiliation",
+    "pluralName": "affiliations",
+    "displayName": "Affiliation"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "person_uuid": {
+      "type": "string",
+      "required": true
+    },
+    "institution_uuid": {
+      "type": "string",
+      "required": true
+    },
+    "affiliation_type": {
+      "type": "enumeration",
+      "enum": [
+        "EMPLOYED_BY",
+        "TRAINED_AT",
+        "MEMBER_OF",
+        "AFFILIATED_WITH"
+      ],
+      "default": "AFFILIATED_WITH"
+    }
+  }
+}

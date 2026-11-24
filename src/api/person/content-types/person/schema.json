@@ -1,0 +1,84 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people",
+  "info": {
+    "singularName": "person",
+    "pluralName": "people",
+    "displayName": "Person"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "uuid": {
+      "type": "string",
+      "required": true
+    },
+    "first_name": {
+      "type": "string",
+      "required": false
+    },
+    "surname": {
+      "type": "string",
+      "required": false
+    },
+    "nee": {
+      "type": "string",
+      "required": false
+    },
+    "degrees": {
+      "type": "string",
+      "required": false
+    },
+    "discipline": {
+      "type": "string",
+      "required": false
+    },
+    "expertise": {
+      "type": "string",
+      "required": false
+    },
+    "start_date": {
+      "type": "date",
+      "required": false
+    },
+    "start_date_qual": {
+      "type": "string",
+      "required": false
+    },
+    "end_date": {
+      "type": "date",
+      "required": false
+    },
+    "end_date_qual": {
+      "type": "string",
+      "required": false
+    },
+    "attributes": {
+      "type": "json",
+      "required": false
+    },
+    "affiliations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::affiliation.affiliation"
+    },
+    "sources": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::source.source",
+      "mappedBy": "people"
+    },
+    "Images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    }
+  }
+}

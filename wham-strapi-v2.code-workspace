@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../../../../.."
+		},
+		{
+			"path": "../../../../../../wham-strapi-v2-frontend"
+		}
+	],
+	"settings": {}
+}
