@@ -129,3 +129,13 @@ dist
 build
 .strapi-updater.json
 .strapi-cloud.json
+
+############################
+# Exceptions
+############################
+
+!data/affiliations.csv
+!data/attestations.csv
+!data/institutions.csv
+!data/people.csv
+!data/sources.csv
