@@ -11,16 +11,21 @@ the project directory after Strapi has created its tables:
 python3 scripts/import_csv.py
 ```
 
-By default this uses SQLite at `.tmp/data.db`; `--db` overrides the file, and
-`DATABASE_FILENAME` supplies the default. Set `DATABASE_CLIENT=postgres` for
-PostgreSQL (or pass `--client postgres`) and install the PostgreSQL driver:
+Install the importer dependencies to read the project `.env` file and use
+PostgreSQL:
 
 ```sh
 python3 -m pip install -r scripts/requirements-import.txt
-python3 scripts/import_csv.py --client postgres
 ```
 
-The script reads exported environment variables, not Strapi's `.env` file.
+The importer reads database settings from the project's `.env`, regardless of
+the current directory. Exported environment variables take precedence over
+`.env`, and command-line options take precedence over both. If `.env` is absent,
+SQLite works without installing these dependencies. With no database client
+specified, SQLite uses `.tmp/data.db`; `--db` overrides the file, and
+`DATABASE_FILENAME` supplies the default. Set `DATABASE_CLIENT=postgres` in
+`.env` or the environment (or pass `--client postgres`) to use PostgreSQL.
+
 For PostgreSQL it uses `DATABASE_URL`, or `DATABASE_HOST`, `DATABASE_PORT`,
 `DATABASE_NAME`, `DATABASE_USERNAME` and `DATABASE_PASSWORD` with the same
 defaults as Strapi. `DATABASE_SCHEMA` defaults to `public`. If set,

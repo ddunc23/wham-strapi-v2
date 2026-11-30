@@ -7,6 +7,7 @@ import unittest
 import uuid
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlparse
 
 import import_csv
 
@@ -115,6 +116,35 @@ class ImportTests(unittest.TestCase):
         self.check_database(con, {"DATABASE_CLIENT": "sqlite", "DATABASE_FILENAME": str(db)},
                             sqlite3.IntegrityError)
 
+    def test_dotenv_overrides_and_quoting(self):
+        (self.root / ".env").write_text(
+            '# database config\nexport DATABASE_CLIENT=postgres\n'
+            'DATABASE_PASSWORD="a # b=secret"\nDATABASE_HOST=file-host # comment\n'
+            'APP_KEYS="not a database setting"\n', encoding="utf-8"
+        )
+        with patch.object(import_csv, "ROOT", self.root), \
+                patch.dict(os.environ, {"DATABASE_HOST": "exported-host"}, clear=True):
+            import_csv.load_database_env()
+            self.assertEqual(os.environ["DATABASE_CLIENT"], "postgres")
+            self.assertEqual(os.environ["DATABASE_PASSWORD"], "a # b=secret")
+            self.assertEqual(os.environ["DATABASE_HOST"], "exported-host")
+            self.assertNotIn("APP_KEYS", os.environ)
+
+    def test_invalid_dotenv_fails_before_import(self):
+        (self.root / ".env").write_text('DATABASE_HOST="unterminated\n', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Invalid .env syntax at line 1"):
+            self.run_import({})
+
+    def test_cli_client_overrides_dotenv(self):
+        db = self.root / "data.db"
+        con = sqlite3.connect(db)
+        self.addCleanup(con.close)
+        create_tables(con.cursor(), False)
+        con.commit()
+        (self.root / ".env").write_text("DATABASE_CLIENT=postgres\n", encoding="utf-8")
+        self.run_import({}, "--client", "sqlite", "--db", str(db))
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM people").fetchone()[0], 1)
+
     @unittest.skipUnless(os.getenv("IMPORT_TEST_DATABASE_URL"), "set IMPORT_TEST_DATABASE_URL to test PostgreSQL")
     def test_postgres(self):
         import psycopg
@@ -132,9 +162,14 @@ class ImportTests(unittest.TestCase):
         self.addCleanup(cleanup)
         con.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
         create_tables(con.cursor(), True)
-        self.check_database(con, {
-            "DATABASE_CLIENT": "postgres", "DATABASE_URL": url, "DATABASE_SCHEMA": schema,
-        }, psycopg.errors.CheckViolation)
+        parsed = urlparse(url)
+        (self.root / ".env").write_text(
+            f'DATABASE_CLIENT=postgres\nDATABASE_HOST={parsed.hostname}\nDATABASE_PORT={parsed.port}\n'
+            f'DATABASE_NAME={parsed.path.lstrip("/")}\nDATABASE_USERNAME={parsed.username}\n'
+            f'DATABASE_PASSWORD="{parsed.password}"\nDATABASE_SSL=false\nDATABASE_SCHEMA={schema}\n',
+            encoding="utf-8",
+        )
+        self.check_database(con, {}, psycopg.errors.CheckViolation)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,29 @@ LOCALE = "en"
 ALPHABET = string.ascii_lowercase + string.digits
 
 
+def load_database_env():
+    env_file = ROOT / ".env"
+    if not env_file.exists():
+        return
+    try:
+        from dotenv.parser import parse_stream
+    except ImportError as exc:
+        raise SystemExit(
+            "Reading .env requires python-dotenv; install scripts/requirements-import.txt"
+        ) from exc
+
+    with env_file.open(encoding="utf-8") as file:
+        bindings = list(parse_stream(file))
+    for binding in bindings:
+        if binding.error:
+            raise ValueError(f"Invalid .env syntax at line {binding.original.line}")
+    for binding in bindings:
+        if binding.key and binding.value is not None and (
+            binding.key.startswith("DATABASE_") or binding.key.startswith("PG")
+        ):
+            os.environ.setdefault(binding.key, binding.value)
+
+
 def env_bool(name, default):
     value = os.getenv(name, default).lower()
     if value not in ("true", "false"):
@@ -155,6 +178,7 @@ def link_many(cur, table, source_ids, person_ids, client):
 
 
 def main():
+    load_database_env()
     ap = argparse.ArgumentParser()
     ap.add_argument("--client", choices=("sqlite", "postgres"),
                     default=os.getenv("DATABASE_CLIENT", "sqlite"),
