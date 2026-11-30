@@ -2,6 +2,40 @@
 
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
+## Importing CSV data
+
+Stop Strapi and back up the database before importing. Run the importer from
+the project directory after Strapi has created its tables:
+
+```sh
+python3 scripts/import_csv.py
+```
+
+By default this uses SQLite at `.tmp/data.db`; `--db` overrides the file, and
+`DATABASE_FILENAME` supplies the default. Set `DATABASE_CLIENT=postgres` for
+PostgreSQL (or pass `--client postgres`) and install the PostgreSQL driver:
+
+```sh
+python3 -m pip install -r scripts/requirements-import.txt
+python3 scripts/import_csv.py --client postgres
+```
+
+The script reads exported environment variables, not Strapi's `.env` file.
+For PostgreSQL it uses `DATABASE_URL`, or `DATABASE_HOST`, `DATABASE_PORT`,
+`DATABASE_NAME`, `DATABASE_USERNAME` and `DATABASE_PASSWORD` with the same
+defaults as Strapi. `DATABASE_SCHEMA` defaults to `public`. If set,
+`DATABASE_SSL=true` enables certificate and hostname verification;
+`DATABASE_SSL_REJECT_UNAUTHORIZED=false` permits unverified TLS. Set
+`DATABASE_SSL=false` to disable TLS. For a custom CA or client certificates,
+use libpq's `PGSSLROOTCERT`, `PGSSLCERT` and `PGSSLKEY` file-path environment
+variables; Strapi's `DATABASE_SSL_CA`, `DATABASE_SSL_CERT` and
+`DATABASE_SSL_KEY` values are not used by the importer. When `DATABASE_SSL` is
+unset, libpq's connection string and `PGSSLMODE` settings control TLS.
+
+The import refuses to overwrite existing rows unless `--replace` is supplied.
+Replacing deletes existing rows in the imported tables; all changes are made
+in one transaction and rolled back if an error occurs.
+
 ### `develop`
 
 Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
